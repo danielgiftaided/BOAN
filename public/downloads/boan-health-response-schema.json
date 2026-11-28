@@ -1,0 +1,38 @@
+{
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "submissionId",
+    "submittedAt",
+    "details",
+    "answers",
+    "declaration",
+    "consentWording"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "type": "integer",
+      "enum": [
+        1
+      ]
+    },
+    "submissionId": {
+      "type": "string"
+    },
+    "submittedAt": {
+      "type": "string"
+    },
+    "details": {
+      "type": "object"
+    },
+    "answers": {
+      "type": "object"
+    },
+    "declaration": {
+      "type": "object"
+    },
+    "consentWording": {
+      "type": "string"
+    }
+  }
+}

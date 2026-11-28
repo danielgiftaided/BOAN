@@ -24,7 +24,7 @@ if (form) {
 
   function textField(key, label, value, { scope = 'details', type = 'text', required = false, multiline = false, readonly = false, hint = '' } = {}) {
     const attributes = `id="${id(key)}" name="${key}" data-scope="${scope}"${required ? ' required' : ''}${readonly ? ' readonly' : ''}${invalid(key)}`;
-    return `<div class="hq-field"><label for="${id(key)}">${escape(label)}${required ? ' <span class="hq-required">(required)</span>' : ''}</label>${hint ? `<p class="hq-hint">${escape(hint)}</p>` : ''}${multiline ? `<textarea ${attributes} rows="3" maxlength="3000">${escape(value)}</textarea>` : `<input ${attributes} type="${type}" value="${escape(value)}"${type === 'text' ? ' maxlength="300"' : ''}/>`}${error(key)}</div>`;
+    return `<div class="hq-field"><label for="${id(key)}">${escape(label)}${required ? ' <span class="hq-required">(required)</span>' : ''}</label>${hint ? `<p class="hq-hint">${escape(hint)}</p>` : ''}${multiline ? `<textarea ${attributes} rows="3" maxlength="3000">${escape(value)}</textarea>` : `<input ${attributes} type="${type}" value="${escape(value)}"${type === 'text' ? ' maxlength="300"' : type === 'tel' ? ' maxlength="32"' : ''}/>`}${error(key)}</div>`;
   }
 
   function detailField(detail) {
@@ -48,7 +48,7 @@ if (form) {
   }
 
   function renderDetails() {
-    return `<h2 id="hq-step-title" tabindex="-1">Let’s start with you.</h2><p class="hq-step-description">Tell us what interests you and what would help you take part.</p><div class="hq-field-grid">${textField('name', 'Your name', state.details.name, { required: true })}${textField('email', 'Email address', state.details.email, { type: 'email', required: true })}</div><fieldset class="hq-interests"><legend>What would you like to explore? <span class="hq-required">(optional)</span></legend><p class="hq-hint">Choose as many as you like, or leave this for now.</p><div class="hq-interest-options">${['Movement', 'Workshops', 'Creative', 'Retreats'].map(value => `<label class="hq-choice"><input type="checkbox" name="interests" value="${value}" data-scope="details"${state.details.interests.includes(value) ? ' checked' : ''}/><span>${value}</span></label>`).join('')}</div></fieldset>${textField('support', 'Anything that would help you take part? (optional)', state.details.support, { multiline: true })}`;
+    return `<h2 id="hq-step-title" tabindex="-1">Let’s start with you.</h2><p class="hq-step-description">Tell us what interests you and what would help you take part.</p><div class="hq-field-grid">${textField('name', 'Your name', state.details.name, { required: true })}${textField('email', 'Email address', state.details.email, { type: 'email', required: true })}${textField('mobile', 'Mobile number', state.details.mobile, { type: 'tel', required: true })}</div><fieldset class="hq-interests" id="hq-interests"${invalid('interests')}><legend>What would you like to explore? <span class="hq-required">(required)</span></legend><p class="hq-hint">Choose at least one. You can select more than one programme.</p><div class="hq-interest-options">${['Movement', 'Workshops', 'Creative', 'Retreats'].map(value => `<label class="hq-choice"><input type="checkbox" name="interests" value="${value}" data-scope="details"${state.details.interests.includes(value) ? ' checked' : ''}/><span>${value}</span></label>`).join('')}</div>${error('interests')}</fieldset>${textField('support', 'Anything that would help you take part? (optional)', state.details.support, { multiline: true })}`;
   }
 
   function renderGeneral() {
@@ -73,7 +73,7 @@ if (form) {
   }
 
   function renderReview() {
-    return `<h2 id="hq-step-title" tabindex="-1">Review your answers</h2><p class="hq-step-description">Check your answers before sending them to BOAN. You can go Back to make changes. Registering your interest does not guarantee a place or funding.</p><h3>Your details</h3><dl class="hq-review">${reviewRow('Name', state.details.name)}${reviewRow('Email address', state.details.email)}${reviewRow('Programme interests', state.details.interests)}${reviewRow('What would help you take part', state.details.support)}</dl><details class="hq-review-group" open><summary>General health answers</summary><dl class="hq-review">${clinicalReview(source.general)}</dl></details>${needsFollowups(state) ? source.conditions.map(condition => `<details class="hq-review-group"><summary>${escape(condition.title)}</summary><dl class="hq-review">${reviewRow(condition.gate.text, state.answers[condition.id])}${state.answers[condition.id] === 'YES' ? clinicalReview(condition.questions) + (condition.detail ? reviewRow(condition.detail.text, state.answers[condition.detail.id]) : '') : ''}</dl></details>`).join('') : ''}<h3>Declaration</h3><dl class="hq-review">${reviewRow('Name', state.details.name)}${reviewRow('Date', state.declaration.date)}${reviewRow('Typed acknowledgement', state.declaration.signature)}${reviewRow('Witness', state.declaration.witness)}${state.declaration.needsGuardian ? reviewRow('Parent, guardian or care provider typed acknowledgement', state.declaration.guardianSignature) : ''}${reviewRow('Declaration read and understood', state.declaration.acknowledged ? 'YES' : 'NO')}</dl><h3>Your health information</h3><p>Please read how we handle your information before consenting: <a class="hq-privacy-link" href="privacy-policy.html">Read our Privacy Policy</a>.</p>${checkedField('healthConsent', HEALTH_CONSENT_TEXT, state.declaration.healthConsent)}`;
+    return `<h2 id="hq-step-title" tabindex="-1">Review your answers</h2><p class="hq-step-description">Check your answers before sending them to BOAN. You can go Back to make changes. Registering your interest does not guarantee a place or funding.</p><h3>Your details</h3><dl class="hq-review">${reviewRow('Name', state.details.name)}${reviewRow('Email address', state.details.email)}${reviewRow('Mobile number', state.details.mobile)}${reviewRow('Programme interests', state.details.interests)}${reviewRow('What would help you take part', state.details.support)}</dl><details class="hq-review-group" open><summary>General health answers</summary><dl class="hq-review">${clinicalReview(source.general)}</dl></details>${needsFollowups(state) ? source.conditions.map(condition => `<details class="hq-review-group"><summary>${escape(condition.title)}</summary><dl class="hq-review">${reviewRow(condition.gate.text, state.answers[condition.id])}${state.answers[condition.id] === 'YES' ? clinicalReview(condition.questions) + (condition.detail ? reviewRow(condition.detail.text, state.answers[condition.detail.id]) : '') : ''}</dl></details>`).join('') : ''}<h3>Declaration</h3><dl class="hq-review">${reviewRow('Name', state.details.name)}${reviewRow('Date', state.declaration.date)}${reviewRow('Typed acknowledgement', state.declaration.signature)}${reviewRow('Witness', state.declaration.witness)}${state.declaration.needsGuardian ? reviewRow('Parent, guardian or care provider typed acknowledgement', state.declaration.guardianSignature) : ''}${reviewRow('Declaration read and understood', state.declaration.acknowledged ? 'YES' : 'NO')}</dl><h3>Your health information</h3><p>Please read how we handle your information before consenting: <a class="hq-privacy-link" href="privacy-policy.html">Read our Privacy Policy</a>.</p>${checkedField('healthConsent', HEALTH_CONSENT_TEXT, state.declaration.healthConsent)}`;
   }
 
   function updateProgress() {
@@ -125,6 +125,9 @@ if (form) {
     let value = control.value;
     if (control.type === 'checkbox') {
       value = ['needsGuardian', 'acknowledged', 'healthConsent'].includes(key) ? control.checked : [...form.querySelectorAll('input[type="checkbox"]')].filter(input => input.name === key && input.checked).map(input => input.value);
+    }
+    if (key !== 'healthConsent' && state.submission.submittedAt && JSON.stringify(state[scope][key]) !== JSON.stringify(value)) {
+      state.submission = { id: crypto.randomUUID(), submittedAt: '' };
     }
     if (scope === 'details') {
       if (key === 'name' && value !== state.details.name) state.declaration.signature = '';
@@ -195,7 +198,7 @@ if (form) {
       delete result.dataset.state;
       render({ moveFocus: true });
     } catch {
-      submissionMessage('We couldn’t confirm your questionnaire was received. Your answers are still here; please try again. If the problem continues, contact hello@boan.uk for help.', 'error');
+      submissionMessage('We couldn’t confirm your questionnaire was received. Your answers are still here; please try again. If the problem continues, contact enquiries@boan.uk for help.', 'error');
     } finally {
       clearTimeout(timeout);
       sending = false;

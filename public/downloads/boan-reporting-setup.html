@@ -1,0 +1,31 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>BOAN reporting setup guide</title><style>@page{size:A4;margin:18mm}body{font:11pt/1.6 Arial,sans-serif;color:#010a4f;max-width:850px;margin:auto;padding:25px}h1{font-size:24pt;line-height:1.2;border-bottom:6px solid #77d200;padding-bottom:18px}h2{background:#ffe6f5;padding:10px;font-size:17pt}h3{font-size:13pt}h1,h2,h3{break-after:avoid}pre{font:9pt/1.5 monospace;white-space:pre-wrap;overflow-wrap:anywhere;padding:12px;background:#f2f8e9;break-inside:avoid}code{font:10pt monospace;overflow-wrap:anywhere}p{overflow-wrap:anywhere}@media print{body{padding:0}}</style></head><body><h1>BOAN: questionnaire emails to enquiries@boan.uk</h1>
+
+<h2>Set the notification recipient</h2>
+
+<p>The website stores submitted questionnaires in Netlify Forms. The email recipient is a Netlify account setting; changing website code does not update that setting.</p>
+
+<p>1. After deployment, open Netlify → Forms → Submission notifications.</p>
+<p>2. Edit or add an Email notification for <strong>boan-health-questionnaire</strong>, with recipient <strong>enquiries@boan.uk</strong>.</p>
+<p>3. Do the same for <strong>boan-contact</strong>, or use one notification applying to all forms if appropriate. Remove the previous recipient from those notifications if it should no longer receive submissions.</p>
+<p>4. Open the confirmation email sent to <strong>enquiries@boan.uk</strong> and confirm the subscription. A notification marked Waiting for confirmation is not active.</p>
+<p>5. Send a clearly labelled sample from the production website. Check both the Netlify submission and the enquiries inbox, including junk/quarantine. If ordinary emails cannot reach that address, first check that the mailbox or alias exists in GoDaddy/Microsoft 365.</p>
+
+<p>No Excel collection or spreadsheet connection is used. The health questionnaire requires a mobile number after the email address and at least one programme selection. Mobile numbers are included in the submitted record and any completed document.</p>
+
+<h2>Optional completed PDF attachments</h2>
+
+<p>Standard Netlify email notifications contain the response fields; they do not automatically generate a completed PDF attachment. The sample PDF is fictional and demonstrates the retained document format. PDF email delivery is not active until a delivery service is connected.</p>
+
+<p>The protected Netlify Function at <strong>https://www.boan.uk/.netlify/functions/prepare-health-report</strong> can prepare the completed document. It requires a private <strong>HEALTH_REPORTING_SECRET</strong> of at least 32 random characters in the Netlify Functions environment. Keep this secret out of browser code, GitHub and chat. The function checks the answers and consent, ignores submitted markup, and constructs escaped document content. It does not send email itself.</p>
+
+<p>An optional Microsoft workflow, if BOAN later has the necessary apps and licences, is:</p>
+
+<p>1. Configure a private Power Automate HTTP trigger and a Netlify HTTP POST notification scoped only to <strong>boan-health-questionnaire</strong>. Keep the generated signed trigger URL only in Netlify account settings. HTTP actions may require Power Automate Premium.</p>
+<p>2. Call the protected preparation endpoint with POST, Content-Type application/json, Authorization Bearer followed by the private secret, and the body from <code>json(triggerBody()?[&#39;payload&#39;]?[&#39;data&#39;]?[&#39;response-data&#39;])</code>. Enable secure inputs/outputs and restrict access to run history.</p>
+<p>3. If preparation succeeds, use the returned <strong>completedHtml</strong> to create a temporary HTML file in a restricted OneDrive for Business folder. Convert that file to PDF. Verify that your account supports the conversion. Never use browser-supplied HTML as a fallback.</p>
+<p>4. Send the PDF File content as an actual attachment through Office 365 Outlook, with <strong>To fixed to enquiries@boan.uk</strong>. Use the returned attachmentName. Delete the temporary HTML after successful processing and inspect failed runs before retrying to avoid duplicate emails.</p>
+
+<p>This route requires OneDrive/Power Automate access and an authorised mailbox connection. Email Essentials alone must not be assumed to include those apps. It has no spreadsheet action. An alternative PDF-capable delivery service would also need its own authenticated account connection.</p>
+
+<p>A successful website confirmation means Netlify received the questionnaire. It does not verify email delivery. The optional PDF preparation and account settings must be tested before treating attachments as live. No live recipient configuration, email delivery or Microsoft connection is enabled by this repository.</p>
+</body></html>

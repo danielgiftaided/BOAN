@@ -1,5 +1,6 @@
 import { healthQuestionnaire as source } from './content/health-questionnaire.js';
 import { HEALTH_CONSENT_TEXT, needsFollowups, guidanceFor } from './health-questionnaire-state.js';
+import { buildHealthRecord } from './health-questionnaire-record.js';
 
 export const HEALTH_FORM_NAME = 'boan-health-questionnaire';
 const display = value => Array.isArray(value) ? value.join(', ') || 'Not provided' : value === 'YES' ? 'Yes' : value === 'NO' ? 'No' : String(value || 'Not provided');
@@ -8,10 +9,12 @@ const display = value => Array.isArray(value) ? value.join(', ') || 'Not provide
 // state key, so notification emails contain the full applicable questionnaire
 // and never retain medical answers from an abandoned branch.
 export function buildHealthSubmission(state, honeypot = '') {
+  state.submission.submittedAt ||= new Date().toISOString();
+  const record = buildHealthRecord(state, state.submission);
   const lines = [
     'BOAN — Registration and health questionnaire', source.title,
     'PAR-Q+ © 2025 PAR-Q+ Collaboration; source date 01-11-2024.', '',
-    `Name: ${state.details.name.trim()}`, `Email: ${state.details.email.trim()}`,
+    `Name: ${state.details.name.trim()}`, `Email: ${state.details.email.trim()}`, `Mobile: ${state.details.mobile.trim()}`,
     `Programme interests: ${display(state.details.interests)}`,
     `What would help participation: ${display(state.details.support)}`, '',
     'GENERAL HEALTH',
@@ -48,7 +51,11 @@ export function buildHealthSubmission(state, honeypot = '') {
     'bot-field': honeypot,
     name: state.details.name.trim(),
     email: state.details.email.trim(),
+    mobile: state.details.mobile.trim(),
     'questionnaire-results': lines.join('\n'),
     'health-consent': state.declaration.healthConsent ? HEALTH_CONSENT_TEXT : '',
+    'submission-id': record.submissionId,
+    'submitted-at': record.submittedAt,
+    'response-data': JSON.stringify(record),
   });
 }
