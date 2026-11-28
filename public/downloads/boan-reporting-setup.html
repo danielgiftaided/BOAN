@@ -1,0 +1,150 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>BOAN reporting setup guide</title><style>@page{size:A4;margin:18mm}body{font:11pt/1.6 Arial,sans-serif;color:#010a4f;max-width:850px;margin:auto;padding:25px}h1{font-size:24pt;line-height:1.2;border-bottom:6px solid #77d200;padding-bottom:18px}h2{background:#ffe6f5;padding:10px;font-size:17pt}h3{font-size:13pt}h1,h2,h3{break-after:avoid}pre{font:9pt/1.5 monospace;white-space:pre-wrap;overflow-wrap:anywhere;padding:12px;background:#f2f8e9;break-inside:avoid}code{font:10pt monospace;overflow-wrap:anywhere}p{overflow-wrap:anywhere}@media print{body{padding:0}}</style></head><body><h1>BOAN: completed questionnaires by email and in one Excel worksheet</h1>
+
+<p>Status: connection-ready files and website payload. The Microsoft flow is not installed or connected by this repository. A successful website confirmation means Netlify received the form; it does not confirm email delivery or an Excel update.</p>
+
+<h2>Check the current missing emails</h2>
+
+<p>1. Open Netlify → BOAN project → Forms → Active forms → <strong>boan-health-questionnaire</strong>. Check whether the completed questionnaire is there. If it is missing, first check the production deployment and form detection. Do not change working Microsoft email DNS as a remedy for a form setting.</p>
+<p>2. Under <strong>Submission notifications</strong>, check that the Email notification applies to <strong>boan-health-questionnaire</strong>, rather than just <strong>boan-contact</strong>, and uses <strong>hello@boan.uk</strong>.</p>
+<p>3. Confirm the subscription email in that mailbox. If Netlify says <strong>Waiting for hello@boan.uk to confirm</strong>, the subscription is not active. Check junk and Microsoft quarantine; recreate the notification if the confirmation cannot be found. Then make a clearly labelled sample submission on the production site.</p>
+<p>4. If the subscription is confirmed but the sample does not arrive, use Microsoft message trace/quarantine to distinguish a rejected message from a notification that was never generated. The website code cannot inspect these account settings.</p>
+
+<h2>Recommended automation</h2>
+
+<p><strong>BOAN website → Netlify Forms → private Power Automate webhook → Excel row + completed PDF email to hello@boan.uk.</strong></p>
+
+<p>This route does not depend on Netlify&#39;s email notification arriving. Microsoft 365 sends the completed PDF email through the connected mailbox.</p>
+
+<p>You need:</p>
+
+<p>• Netlify administration access to add an outgoing form webhook.</p>
+<p>• A Microsoft account with <strong>Excel Online (Business)</strong> and <strong>OneDrive for Business or SharePoint</strong>. GoDaddy <strong>Email Essentials alone</strong> does not provide the workbook service.</p>
+<p>• Power Automate access and the appropriate licence for an HTTP request trigger and HTTP action, which may require <strong>Power Automate Premium</strong>. Confirm the actual connector/licence requirements in your tenant before activating or purchasing anything. This is not promised to be free.</p>
+<p>• OneDrive for Business access to convert the completed HTML document into PDF, and an <strong>Office 365 Outlook</strong> connection authorised to send the email. The sender can be a BOAN account; the recipient is fixed to <strong>hello@boan.uk</strong>.</p>
+
+<p>Keep the workbook and temporary documents in a restricted BOAN folder, not a website/public downloads folder. Only the blank workbook and fictional sample provided here are public.</p>
+
+<h2>Files</h2>
+
+<p>• <strong>boan-health-responses-template.xlsx</strong>: one worksheet, <strong>Responses</strong>, containing the Excel table <strong>BOANResponses</strong>. Each submitted questionnaire gets one row. Each question gets its own column; header comments contain the full wording. “Not asked” distinguishes skipped branches from a No answer. The table starts with an empty insertion row.</p>
+<p>• <strong>boan-completed-questionnaire-SAMPLE.pdf</strong>: a fictional example of the attachment&#39;s content and BOAN styling. It is not anyone&#39;s response.</p>
+<p>• <strong>boan-health-response-schema.json</strong>: schema for the Power Automate Parse JSON action.</p>
+<p>• <strong>boan-excel-column-mapping.json</strong>: exact expressions for the spreadsheet columns if the designer asks for individual mappings. This is a mapping reference, not an importable flow.</p>
+
+<h2>Build the flow in Power Automate</h2>
+
+<h3>1. Store the blank workbook</h3>
+
+<p>Upload <strong>boan-health-responses-template.xlsx</strong> to BOAN&#39;s restricted OneDrive for Business or SharePoint library. Open it once in Excel online. Keep the <strong>Responses</strong> worksheet and <strong>BOANResponses</strong> table names. Do not give the public edit access.</p>
+
+<h3>2. Receive the Netlify webhook</h3>
+
+<p>Create a cloud flow using <strong>When an HTTP request is received</strong>. Use an object request schema with a <code>payload</code> object containing a <code>data</code> object. The Netlify form&#39;s data fields include a string named <code>response-data</code>. Treat all submitted fields as untrusted input.</p>
+
+<p>Netlify needs a callable webhook URL. If the trigger offers authentication choices, use the option that permits Netlify to call it, and treat the generated signed URL as a secret. Keep it in Netlify&#39;s notification settings only; never put it in the website, browser JavaScript, a public document or GitHub. Some tenants restrict anonymous/signed webhook triggers; an administrator may need to enable an approved integration.</p>
+
+<p>Enable trigger concurrency control with degree <strong>1</strong> to avoid simultaneous writes to the Excel file. Configure this Netlify notification for <strong>boan-health-questionnaire only</strong>. Do not use an all-forms webhook.</p>
+
+<p>Deploy the website change, including the <strong>prepare-health-report</strong> Netlify Function. In the Netlify project’s environment-variable settings, add a long random <strong>HEALTH_REPORTING_SECRET</strong> for the Functions runtime and redeploy. Use at least 32 random characters. Keep this value private and out of GitHub, browser code and chat.</p>
+
+<p>Add a Power Automate <strong>HTTP</strong> action named <strong>Prepare_report</strong>:</p>
+
+<p>• <strong>Method:</strong> POST.</p>
+<p>• <strong>URI:</strong> <code>https://www.boan.uk/.netlify/functions/prepare-health-report</code>.</p>
+<p>• <strong>Content-Type header:</strong> <code>application/json</code>.</p>
+<p>• <strong>Authorization header:</strong> <code>Bearer </code> followed by the same private HEALTH_REPORTING_SECRET value.</p>
+<p>• <strong>Body:</strong> the following expression:</p>
+
+<pre>
+json(triggerBody()?[&#39;payload&#39;]?[&#39;data&#39;]?[&#39;response-data&#39;])
+
+</pre>
+
+<p>Enable <strong>Secure inputs</strong> and <strong>Secure outputs</strong> for actions containing the secret and health answers, and restrict access to the flow. The endpoint defaults to unavailable until the secret is configured. It checks the required answers and current consent, rebuilds the Excel row, and escapes the completed document on the server. It deliberately ignores any spreadsheet formulas or document markup supplied by the visitor. Stop the flow if this action fails; do not fall back to browser-supplied HTML.</p>
+
+<p>Add <strong>Parse JSON</strong>, name it <strong>Parse_response</strong>, and set Content to:</p>
+
+<pre>
+body(&#39;Prepare_report&#39;)?[&#39;record&#39;]
+
+</pre>
+
+<p>Paste the provided <strong>boan-health-response-schema.json</strong> as its schema. Reject missing payloads or schema versions other than 1. Older submissions made before this website change will not contain this field and need a separate backfill from their retained Netlify reports; do not treat them as blank answers.</p>
+
+<h3>3. Check the submission reference, then add one Excel row</h3>
+
+<p>Choose <strong>Excel Online (Business) → List rows present in a table</strong>, using the uploaded file and <strong>BOANResponses</strong>. Use the SubmissionID from Parse_response to check whether that reference already exists. Enable pagination if reading a table larger than the action&#39;s default page size.</p>
+
+<p>For an OData Filter Query, quote the reference and escape any apostrophes. This copyable expression does both:</p>
+
+<pre>
+concat(&#39;SubmissionID eq &#39;, decodeUriComponent(&#39;%27&#39;), replace(body(&#39;Parse_response&#39;)?[&#39;submissionId&#39;], decodeUriComponent(&#39;%27&#39;), concat(decodeUriComponent(&#39;%27&#39;), decodeUriComponent(&#39;%27&#39;))), decodeUriComponent(&#39;%27&#39;))
+
+</pre>
+
+<p>If that reference exists, stop the duplicate run and inspect the original run if email delivery needs attention. Do not blindly resend email or insert a second row.</p>
+
+<p>Otherwise use <strong>Add a row into a table</strong>, selecting the same file and table. The complete row object is:</p>
+
+<pre>
+body(&#39;Parse_response&#39;)?[&#39;excelRow&#39;]
+
+</pre>
+
+<p>If the designer exposes a single <strong>Row</strong> input for a custom table value, use that expression. If it exposes the individual columns, map each one using <strong>boan-excel-column-mapping.json</strong>. For example:</p>
+
+<pre>
+body(&#39;Parse_response&#39;)?[&#39;excelRow&#39;]?[&#39;Name&#39;]
+
+body(&#39;Parse_response&#39;)?[&#39;excelRow&#39;]?[&#39;Email&#39;]
+
+body(&#39;Parse_response&#39;)?[&#39;excelRow&#39;]?[&#39;G1&#39;]
+
+</pre>
+
+<p>Use the supplied row values unchanged: they are text-safe for Excel. Do not convert them into formulas. “Not asked” must remain distinct from No. Repeat participation is a new questionnaire row; references prevent duplicate delivery attempts, not repeat visits by the same woman.</p>
+
+<h3>4. Create and convert the completed document</h3>
+
+<p>Use <strong>OneDrive for Business → Create file</strong> in a restricted temporary folder. Use a filename based on the flow&#39;s own run reference, for example:</p>
+
+<pre>
+concat(&#39;BOAN-questionnaire-&#39;, workflow()?[&#39;run&#39;]?[&#39;name&#39;], &#39;.html&#39;)
+
+</pre>
+
+<p>Set File Content to:</p>
+
+<pre>
+body(&#39;Prepare_report&#39;)?[&#39;completedHtml&#39;]
+
+</pre>
+
+<p>Use <strong>OneDrive for Business → Convert file</strong>, select the file ID from Create file and target <strong>PDF</strong>. Confirm that HTML-to-PDF conversion is supported and enabled in your account. The server-generated completed HTML is self-contained, with no scripts, external images or fonts. The sample PDF was rendered with Chromium; Microsoft conversion must be checked in your tenant for layout and completeness.</p>
+
+<h3>5. Email the PDF</h3>
+
+<p>Use <strong>Office 365 Outlook → Send an email (V2)</strong>:</p>
+
+<p>• <strong>To:</strong> hello@boan.uk — enter this literal address, not a value supplied by the visitor.</p>
+<p>• <strong>Subject:</strong> BOAN — completed health questionnaire.</p>
+<p>• <strong>Body:</strong> identify it as a new registration and include the submission reference. Avoid putting health answers into the subject line.</p>
+<p>• <strong>Attachment name:</strong> BOAN-completed-health-questionnaire.pdf.</p>
+<p>• <strong>Attachment content:</strong> the PDF <strong>File content</strong> output of Convert file. Do not attach just a URL or the original unfilled questionnaire.</p>
+
+<p>Delete the temporary HTML using the appropriate OneDrive action after the PDF is converted and email is accepted. Handle failed runs in Power Automate&#39;s run history, including any temporary document left behind. Excel recording and email sending are separate actions: either can fail independently. Check which action completed before rerunning, to avoid duplicates. Limit flow run-history access and apply appropriate retention because the history contains health information.</p>
+
+<h3>6. Connect Netlify and test privately</h3>
+
+<p>Save the flow and copy its generated HTTP POST URL. In Netlify <strong>Forms → Submission notifications → Add notification → HTTP POST/webhook</strong>, choose <strong>boan-health-questionnaire</strong> and paste the URL. Keep any existing email notification for now; remove it only once the new delivery route is proven if you no longer want duplicate plain-text emails.</p>
+
+<p>Submit clearly labelled sample details on <strong>www.boan.uk</strong>, then check all three:</p>
+
+<p>1. The entry exists in Netlify.</p>
+<p>2. Exactly one new row appears in <strong>BOANResponses</strong>, with applicable answers in the correct columns.</p>
+<p>3. <strong>hello@boan.uk</strong> receives an actual PDF attachment containing the same answers, declaration and consent.</p>
+
+<p>Test the all-No route and a Yes route, including accented names. Check failure handling and duplicate references before using real responses. The website&#39;s Deploy Preview and downloadable mockup deliberately do not send.</p>
+
+<p>This guide prepares a specific integration; it does not create cloud connections, install a flow, verify Microsoft licensing or prove mailbox delivery. Those actions require access to BOAN&#39;s Netlify and Microsoft accounts.</p>
+</body></html>

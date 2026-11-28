@@ -288,6 +288,11 @@ test('production sends the whole applicable questionnaire once, requires consent
   expect(body.get('questionnaire-results')).toContain(source.general[0].text);
   expect(body.get('questionnaire-results')).toContain('Typed acknowledgement: Sample Participant');
   expect(body.get('questionnaire-results')).not.toContain('MEDICAL FOLLOW-UPS');
+  const record = JSON.parse(body.get('response-data'));
+  expect(record.excelRow.Name).toBe('Sample Participant');
+  expect(record.excelRow.G1).toBe('No');
+  expect(record.excelRow.F1).toBe('Not asked');
+  expect(record.consentWording).toBe(HEALTH_CONSENT_TEXT);
   release();
   await expect(page.getByRole('heading', { name: 'Thank you for taking the first step.', exact: true })).toBeVisible();
   await expect(page.locator('.hq-complete')).toContainText('Your questionnaire has been received');
@@ -295,11 +300,11 @@ test('production sends the whole applicable questionnaire once, requires consent
   expect(await page.evaluate(() => localStorage.length + sessionStorage.length)).toBe(0);
 });
 
-test('production submission errors preserve answers and consent for a successful retry', async ({ page, request }) => {
+test('failed submissions keep retry references, but editing answers starts a new record', async ({ page, request }) => {
   const attempts = [];
   await productionSite(page, request, route => {
     attempts.push(route.request().postData());
-    return route.fulfill({ status: attempts.length === 1 ? 503 : 200, body: 'Test endpoint' });
+    return route.fulfill({ status: attempts.length < 3 ? 503 : 200, body: 'Test endpoint' });
   });
   await start(page, 'Sample Participant', 'https://www.boan.uk');
   await allGeneralNo(page);
@@ -314,9 +319,20 @@ test('production submission errors preserve answers and consent for a successful
   await expect(send).toBeEnabled();
   await expect(page.locator('#health-questionnaire-form')).not.toHaveAttribute('aria-busy', 'true');
   await send.click();
-  await expect(page.locator('.hq-complete')).toContainText('Your questionnaire has been received');
+  await expect(page.locator('#hq-submission-result')).toContainText('We couldn’t confirm your questionnaire was received');
   expect(attempts).toHaveLength(2);
   expect(attempts[0]).toBe(attempts[1]);
+  await back(page);
+  await page.locator('#hq-witness').fill('Updated sample witness');
+  await page.getByRole('button', { name: 'Review answers', exact: true }).click();
+  await page.locator('#hq-healthConsent').check();
+  await send.click();
+  await expect(page.locator('.hq-complete')).toContainText('Your questionnaire has been received');
+  expect(attempts).toHaveLength(3);
+  const first = new URLSearchParams(attempts[0]);
+  const edited = new URLSearchParams(attempts[2]);
+  expect(edited.get('submission-id')).not.toBe(first.get('submission-id'));
+  expect(JSON.parse(edited.get('response-data')).excelRow.Witness).toBe('Updated sample witness');
 });
 
 test('Deploy Previews block sending even when reached through a production-like HTTPS page', async ({ page, request }) => {

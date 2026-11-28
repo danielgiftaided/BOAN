@@ -19,6 +19,9 @@ async function dataUrl(asset, from) {
 async function inlinePage(file) {
   const path = resolve(dist, file);
   let html = await readFile(path, 'utf8');
+  // Insert into the real page head before inlining JavaScript. A bundled
+  // completed-document template can itself contain a literal closing head.
+  html = html.replace('</head>', '<meta name="robots" content="noindex,nofollow"/><script>window.BOAN_OFFLINE_PREVIEW=true;</script></head>');
   const stylesheet = html.match(/<link\b[^>]*rel="stylesheet"[^>]*>/);
   if (!stylesheet) throw new Error(`Missing stylesheet in ${file}`);
   const cssPath = assetPath(stylesheet[0].match(/href="([^"]+)"/)[1], path);
@@ -38,7 +41,7 @@ async function inlinePage(file) {
   for (const [match, asset] of [...html.matchAll(/<link\b[^>]*rel="icon"[^>]*href="([^"]+)"[^>]*>/g)]) {
     html = html.replace(match, match.replace(asset, await dataUrl(asset, path)));
   }
-  return html.replace('</head>', '<meta name="robots" content="noindex,nofollow"/><script>window.BOAN_OFFLINE_PREVIEW=true;</script></head>');
+  return html;
 }
 await mkdir(resolve(root, 'docs/preview'), { recursive: true });
 const documents = {};
@@ -58,7 +61,9 @@ function render(path,push=false){
  if(url.origin!=='https://preview.boan.invalid'||!documents[file])return;
  current=file+url.search+url.hash;
  const helper='<script>window.BOAN_PREVIEW_SEARCH='+safeJSON(url.search)+';window.BOAN_PREVIEW_HASH='+safeJSON(url.hash)+';document.addEventListener("click",function(event){const a=event.target.closest("a[href]");if(!a||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;const href=a.getAttribute("href");if(href.startsWith("#")){event.preventDefault();const target=document.getElementById(href.slice(1));if(target){target.scrollIntoView();target.focus({preventScroll:true});}window.BOAN_PREVIEW_HASH=href;dispatchEvent(new Event("hashchange"));}else if(/^[^:]*\\\\.html(?:[?#]|$)/.test(href)){event.preventDefault();parent.postMessage({type:"boan-preview-navigation",href:href},"*");}});document.addEventListener("DOMContentLoaded",function(){document.fonts.ready.then(function(){const target=document.getElementById(window.BOAN_PREVIEW_HASH.slice(1));if(target)target.scrollIntoView();});});<\\/script>';
- frame.srcdoc=documents[file].replace('</body>',helper+'</body>');
+ const document=documents[file];
+ const bodyEnd=document.lastIndexOf('</body>');
+ frame.srcdoc=document.slice(0,bodyEnd)+helper+document.slice(bodyEnd);
  if(push)history.pushState(null,'','#'+encodeURIComponent(current));
 }
 window.addEventListener('message',event=>{if(event.source===frame.contentWindow&&event.data?.type==='boan-preview-navigation'&&typeof event.data.href==='string')render(event.data.href,true)});

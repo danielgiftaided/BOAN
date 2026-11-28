@@ -1,11 +1,11 @@
 import { healthQuestionnaire as source } from './content/health-questionnaire.js';
 
-export const HEALTH_CONSENT_TEXT = 'I explicitly consent to BOAN using the health information in this questionnaire to assess and support my participation. I understand my answers will be stored in Netlify Forms and sent by email to hello@boan.uk for BOAN’s authorised team. I can withdraw my consent by contacting hello@boan.uk.';
+export const HEALTH_CONSENT_TEXT = 'I explicitly consent to BOAN using the health information in this questionnaire to assess and support my participation. I understand my answers will be stored in Netlify Forms and used for BOAN’s records, which may include a completed questionnaire emailed to hello@boan.uk and an Excel worksheet held in Microsoft 365 for BOAN’s authorised team. I can withdraw my consent by contacting hello@boan.uk.';
 
 export function createQuestionnaireState() {
   const today = new Date();
   const date = [today.getFullYear(), String(today.getMonth() + 1).padStart(2, '0'), String(today.getDate()).padStart(2, '0')].join('-');
-  return { step: 'details', details: { name: '', email: '', interests: [], support: '' }, answers: {}, declaration: { date, signature: '', witness: '', needsGuardian: false, guardianSignature: '', acknowledged: false, healthConsent: false } };
+  return { step: 'details', submission: { id: crypto.randomUUID(), submittedAt: '' }, details: { name: '', email: '', interests: [], support: '' }, answers: {}, declaration: { date, signature: '', witness: '', needsGuardian: false, guardianSignature: '', acknowledged: false, healthConsent: false } };
 }
 
 export function needsFollowups(state) {

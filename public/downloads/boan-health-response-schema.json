@@ -1,0 +1,307 @@
+{
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "submissionId",
+    "submittedAt",
+    "excelRow"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "type": "integer",
+      "enum": [
+        1
+      ]
+    },
+    "submissionId": {
+      "type": "string"
+    },
+    "submittedAt": {
+      "type": "string"
+    },
+    "excelRow": {
+      "type": "object",
+      "required": [
+        "SubmissionID",
+        "SubmittedAtUTC",
+        "Name",
+        "Email",
+        "ProgrammeInterests",
+        "ParticipationSupport",
+        "G1",
+        "G1Details",
+        "G2",
+        "G3",
+        "G4",
+        "G4Details",
+        "G5",
+        "G5Details",
+        "G6",
+        "G6Details",
+        "G7",
+        "F1",
+        "F1a",
+        "F1b",
+        "F1c",
+        "F2",
+        "F2a",
+        "F2b",
+        "F3",
+        "F3a",
+        "F3b",
+        "F3c",
+        "F3d",
+        "F4",
+        "F4a",
+        "F4b",
+        "F5",
+        "F5a",
+        "F5b",
+        "F5c",
+        "F5d",
+        "F5e",
+        "F6",
+        "F6a",
+        "F6b",
+        "F7",
+        "F7a",
+        "F7b",
+        "F7c",
+        "F7d",
+        "F8",
+        "F8a",
+        "F8b",
+        "F8c",
+        "F9",
+        "F9a",
+        "F9b",
+        "F9c",
+        "F10",
+        "F10a",
+        "F10b",
+        "F10c",
+        "F10Details",
+        "Guidance",
+        "DeclarationDate",
+        "TypedAcknowledgement",
+        "Witness",
+        "GuardianNeeded",
+        "GuardianAcknowledgement",
+        "DeclarationUnderstood",
+        "HealthConsent",
+        "ConsentWording",
+        "QuestionnaireVersion"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "SubmissionID": {
+          "type": "string"
+        },
+        "SubmittedAtUTC": {
+          "type": "string"
+        },
+        "Name": {
+          "type": "string"
+        },
+        "Email": {
+          "type": "string"
+        },
+        "ProgrammeInterests": {
+          "type": "string"
+        },
+        "ParticipationSupport": {
+          "type": "string"
+        },
+        "G1": {
+          "type": "string"
+        },
+        "G1Details": {
+          "type": "string"
+        },
+        "G2": {
+          "type": "string"
+        },
+        "G3": {
+          "type": "string"
+        },
+        "G4": {
+          "type": "string"
+        },
+        "G4Details": {
+          "type": "string"
+        },
+        "G5": {
+          "type": "string"
+        },
+        "G5Details": {
+          "type": "string"
+        },
+        "G6": {
+          "type": "string"
+        },
+        "G6Details": {
+          "type": "string"
+        },
+        "G7": {
+          "type": "string"
+        },
+        "F1": {
+          "type": "string"
+        },
+        "F1a": {
+          "type": "string"
+        },
+        "F1b": {
+          "type": "string"
+        },
+        "F1c": {
+          "type": "string"
+        },
+        "F2": {
+          "type": "string"
+        },
+        "F2a": {
+          "type": "string"
+        },
+        "F2b": {
+          "type": "string"
+        },
+        "F3": {
+          "type": "string"
+        },
+        "F3a": {
+          "type": "string"
+        },
+        "F3b": {
+          "type": "string"
+        },
+        "F3c": {
+          "type": "string"
+        },
+        "F3d": {
+          "type": "string"
+        },
+        "F4": {
+          "type": "string"
+        },
+        "F4a": {
+          "type": "string"
+        },
+        "F4b": {
+          "type": "string"
+        },
+        "F5": {
+          "type": "string"
+        },
+        "F5a": {
+          "type": "string"
+        },
+        "F5b": {
+          "type": "string"
+        },
+        "F5c": {
+          "type": "string"
+        },
+        "F5d": {
+          "type": "string"
+        },
+        "F5e": {
+          "type": "string"
+        },
+        "F6": {
+          "type": "string"
+        },
+        "F6a": {
+          "type": "string"
+        },
+        "F6b": {
+          "type": "string"
+        },
+        "F7": {
+          "type": "string"
+        },
+        "F7a": {
+          "type": "string"
+        },
+        "F7b": {
+          "type": "string"
+        },
+        "F7c": {
+          "type": "string"
+        },
+        "F7d": {
+          "type": "string"
+        },
+        "F8": {
+          "type": "string"
+        },
+        "F8a": {
+          "type": "string"
+        },
+        "F8b": {
+          "type": "string"
+        },
+        "F8c": {
+          "type": "string"
+        },
+        "F9": {
+          "type": "string"
+        },
+        "F9a": {
+          "type": "string"
+        },
+        "F9b": {
+          "type": "string"
+        },
+        "F9c": {
+          "type": "string"
+        },
+        "F10": {
+          "type": "string"
+        },
+        "F10a": {
+          "type": "string"
+        },
+        "F10b": {
+          "type": "string"
+        },
+        "F10c": {
+          "type": "string"
+        },
+        "F10Details": {
+          "type": "string"
+        },
+        "Guidance": {
+          "type": "string"
+        },
+        "DeclarationDate": {
+          "type": "string"
+        },
+        "TypedAcknowledgement": {
+          "type": "string"
+        },
+        "Witness": {
+          "type": "string"
+        },
+        "GuardianNeeded": {
+          "type": "string"
+        },
+        "GuardianAcknowledgement": {
+          "type": "string"
+        },
+        "DeclarationUnderstood": {
+          "type": "string"
+        },
+        "HealthConsent": {
+          "type": "string"
+        },
+        "ConsentWording": {
+          "type": "string"
+        },
+        "QuestionnaireVersion": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

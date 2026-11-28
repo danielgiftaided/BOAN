@@ -126,6 +126,9 @@ if (form) {
     if (control.type === 'checkbox') {
       value = ['needsGuardian', 'acknowledged', 'healthConsent'].includes(key) ? control.checked : [...form.querySelectorAll('input[type="checkbox"]')].filter(input => input.name === key && input.checked).map(input => input.value);
     }
+    if (key !== 'healthConsent' && state.submission.submittedAt && JSON.stringify(state[scope][key]) !== JSON.stringify(value)) {
+      state.submission = { id: crypto.randomUUID(), submittedAt: '' };
+    }
     if (scope === 'details') {
       if (key === 'name' && value !== state.details.name) state.declaration.signature = '';
       state.details[key] = value;

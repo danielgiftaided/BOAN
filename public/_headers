@@ -12,3 +12,19 @@
 /downloads/boan-microsoft-forms-setup-guide.pdf
   Content-Type: application/pdf
   Content-Disposition: attachment; filename="BOAN-Microsoft-Forms-Setup-Guide.pdf"
+
+/downloads/boan-health-responses-template.xlsx
+  Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+  Content-Disposition: attachment; filename="BOAN-Health-Responses-Template.xlsx"
+
+/downloads/boan-completed-questionnaire-SAMPLE.pdf
+  Content-Type: application/pdf
+  Content-Disposition: attachment; filename="BOAN-Completed-Questionnaire-SAMPLE.pdf"
+
+/downloads/boan-reporting-setup.md
+  Content-Type: text/markdown; charset=utf-8
+  Content-Disposition: attachment; filename="BOAN-Reporting-Setup.md"
+
+/downloads/boan-reporting-setup.pdf
+  Content-Type: application/pdf
+  Content-Disposition: attachment; filename="BOAN-Reporting-Setup.pdf"
