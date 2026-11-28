@@ -16,7 +16,7 @@ if (contact) {
 
     if (window.BOAN_OFFLINE_PREVIEW || location.protocol === 'file:' || import.meta.env.DEV) {
       result.dataset.state = 'preview';
-      result.textContent = 'This preview cannot send messages. Please email hello@boan.uk or use the form on www.boan.uk.';
+      result.textContent = 'This preview cannot send messages. Please email enquiries@boan.uk or use the form on www.boan.uk.';
       return;
     }
 
@@ -45,7 +45,7 @@ if (contact) {
     } catch {
       // Keep all entered fields available for a retry or direct email.
       result.dataset.state = 'error';
-      result.textContent = 'We couldn’t confirm your message was received. Please try again or email hello@boan.uk.';
+      result.textContent = 'We couldn’t confirm your message was received. Please try again or email enquiries@boan.uk.';
     } finally {
       clearTimeout(timeout);
       submit.disabled = false;

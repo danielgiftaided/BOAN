@@ -159,6 +159,8 @@ test('downloadable mockup navigates all pages and donations offline without send
   await expect(site.locator('body')).toHaveAttribute('data-page', 'health-questionnaire.html');
   await site.locator('#hq-name').fill('Offline Preview');
   await site.locator('#hq-email').fill('offline@example.com');
+  await site.locator('#hq-mobile').fill('07700 900123');
+  await site.locator('input[name="interests"][value="Movement"]').check();
   await site.getByRole('button', { name: 'Next', exact: true }).click();
   await expect(site.getByRole('heading', { name: 'Your general health', exact: true })).toBeVisible();
   await site.locator('footer').getByRole('link', { name: 'Privacy Policy', exact: true }).click();

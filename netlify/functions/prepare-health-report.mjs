@@ -13,10 +13,10 @@ function normalise(input) {
   if (!text(input.submittedAt, 30) || !Number.isFinite(Date.parse(input.submittedAt)) || new Date(input.submittedAt).toISOString() !== input.submittedAt) throw new Error('Invalid timestamp');
   if (input.consentWording !== HEALTH_CONSENT_TEXT) throw new Error('Current consent required');
   const { details, answers, declaration } = input;
-  if (!text(details.name, 300) || !text(details.email, 254) || !text(details.support) || !Array.isArray(details.interests) || details.interests.length > 4 || details.interests.some(value => !['Movement', 'Workshops', 'Creative', 'Retreats'].includes(value))) throw new Error('Invalid details');
+  if (!text(details.name, 300) || !text(details.email, 254) || !text(details.mobile, 32) || !text(details.support) || !Array.isArray(details.interests) || details.interests.length > 4 || details.interests.some(value => !['Movement', 'Workshops', 'Creative', 'Retreats'].includes(value))) throw new Error('Invalid details');
   if (!text(declaration.date, 10) || !text(declaration.signature, 300) || !text(declaration.witness, 300) || !text(declaration.guardianSignature, 300) || typeof declaration.needsGuardian !== 'boolean' || declaration.acknowledged !== true || declaration.healthConsent !== true) throw new Error('Invalid declaration');
   const state = createQuestionnaireState();
-  state.details = { name: details.name, email: details.email, interests: [...new Set(details.interests)], support: details.support };
+  state.details = { name: details.name, email: details.email, mobile: details.mobile, interests: [...new Set(details.interests)], support: details.support };
   state.declaration = { date: declaration.date, signature: declaration.signature, witness: declaration.witness, guardianSignature: declaration.guardianSignature, needsGuardian: declaration.needsGuardian, acknowledged: true, healthConsent: true };
   for (const question of [...source.general, ...source.conditions.flatMap(c => [c.gate, ...c.questions])]) {
     if (answers[question.id] !== undefined) {
@@ -38,7 +38,7 @@ function normalise(input) {
   clearInapplicableAnswers(state);
   for (const step of questionnaireSteps(state)) if (Object.keys(validateQuestionnaireStep({ ...state, step })).length) throw new Error('Incomplete questionnaire');
   // Rebuild from the validated clinical answers. Never trust browser-supplied
-  // HTML, spreadsheet formulas, copied consent wording or extra object keys.
+  // HTML, copied consent wording or extra object keys.
   return buildHealthRecord(state, { id: input.submissionId, submittedAt: input.submittedAt });
 }
 

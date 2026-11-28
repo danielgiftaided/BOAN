@@ -20,7 +20,7 @@ The public website has nine dedicated HTML pages:
 - `our-programs.html` — Movement, Workshops, Creative and Retreats.
 - `join-community.html` — the supplied community introduction, programme options, access/funding information, three joining steps, FAQs and Contact Us link.
 - `get-involved.html` — volunteering, partnerships, ambassador opportunities and support.
-- `contact-us.html` — enquiry form, giving link and a direct link to `hello@boan.uk`.
+- `contact-us.html` — enquiry form, giving link and a direct link to `enquiries@boan.uk`.
 - `support-our-work.html` — single/monthly giving preview and donation impact summaries.
 - `privacy-policy.html` — the supplied privacy policy, reached through the bottom footer link on every page.
 - `health-questionnaire.html` — branded registration and PAR-Q+ branching questionnaire linked from the first Register Your Interest button.
@@ -56,7 +56,7 @@ The About Us, Get Involved, Our Programmes and Join our community introductions 
 
 The domain registered at GoDaddy is **boan.uk**, with `www.boan.uk` as primary. Its DNS is managed in Netlify. Use the nameservers assigned to the **boan.uk** zone, and preserve the Microsoft 365 email records supplied by GoDaddy for the actual mailbox domain. DNS, mailbox setup, HTTPS and project visitor access are account settings; committing source does not configure them.
 
-## Contact form: activate delivery to hello@boan.uk
+## Contact form: activate delivery to enquiries@boan.uk
 
 The generated static contact form is named **`boan-contact`**, uses `method="POST"`, `data-netlify="true"`, a matching hidden `form-name`, and a `bot-field` honeypot. It can submit without JavaScript using Netlify’s standard confirmation page. With JavaScript, it POSTs URL-encoded fields to Netlify, disables duplicate submissions while sending, confirms only after an accepted response, and retains the entered fields on errors/timeouts. The visitor’s `email` field enables replies to that visitor from Netlify’s notification. No credentials or email service keys are embedded in the website.
 
@@ -64,8 +64,8 @@ The generated static contact form is named **`boan-contact`**, uses `method="POS
 
 1. Open the BOAN project’s **Forms** area. Enable **form detection** if it is disabled.
 2. Deploy this change **after** form detection is enabled. Confirm **boan-contact** appears among the detected forms.
-3. In the project’s **Notifications** settings, find **Form submission notifications** and add an **Email notification**. Choose **boan-contact** (or all forms) and recipient **hello@boan.uk**. In dashboards that expose notifications from the form itself, use that form’s notification settings. Save the notification.
-4. From the deployed production contact page, submit a real test enquiry. Confirm the entry appears in Netlify Forms and the email arrives at **hello@boan.uk**, including checking junk/spam and Reply-To. Successful browser submission alone does not verify notification delivery.
+3. In the project’s **Notifications** settings, find **Form submission notifications** and add an **Email notification**. Choose **boan-contact** (or all forms) and recipient **enquiries@boan.uk**. In dashboards that expose notifications from the form itself, use that form’s notification settings. Save the notification.
+4. From the deployed production contact page, submit a real test enquiry. Confirm the entry appears in Netlify Forms and the email arrives at **enquiries@boan.uk**, including checking junk/spam and Reply-To. Successful browser submission alone does not verify notification delivery.
 
 The email recipient is a **Netlify dashboard setting**, not an HTML attribute. This repository prepares form collection; it cannot enable form detection or create the email notification in an unauthenticated Netlify account. Mailbox delivery also requires the correct Microsoft 365 DNS records in the **boan.uk** zone if that is the email domain.
 
@@ -79,41 +79,29 @@ The seven general health answers are completed before routing. All NO skips the 
 
 Clinical wording is in `src/content/health-questionnaire.js`, transcribed from the supplied PAR-Q+ (© 2025 PAR-Q+ Collaboration, source date 01-11-2024): seven general questions, ten condition screens and 31 lettered follow-ups. Registration contact/interests fields and the typed acknowledgements are additional administrative fields. State and validation are in `src/health-questionnaire-state.js`; `src/health-questionnaire.js` renders the flow. The original blank PDF remains available under `public/downloads/`.
 
-The Interactive preview box is removed. On the production hosts (`boan.uk`, `www.boan.uk`, and `gregarious-praline-4653bf.netlify.app`), **Send questionnaire** submits an HTTPS, URL-encoded POST to Netlify Forms. A hidden build-time schema detects the separate **`boan-health-questionnaire`** form, with a honeypot, name, email, readable `questionnaire-results` report and `health-consent`, plus reporting fields `submission-id`, `submitted-at`, `response-data`. The report contains only the applicable clinical answers, with full question wording, guidance shown, the declaration text, typed acknowledgements and the explicit consent wording. Unfinished answers stay in memory, with no local/session storage or URL payloads. The original typed name is an acknowledgement; there is no identity-verified e-signature service.
+The Interactive preview box is removed. On the production hosts (`boan.uk`, `www.boan.uk`, and `gregarious-praline-4653bf.netlify.app`), **Send questionnaire** submits an HTTPS, URL-encoded POST to Netlify Forms. A hidden build-time schema detects the separate **`boan-health-questionnaire`** form, with a honeypot, name, email, readable `questionnaire-results` report and `health-consent`, plus PDF record fields `submission-id`, `submitted-at`, `response-data`. The report contains only the applicable clinical answers, with full question wording, guidance shown, the declaration text, typed acknowledgements and the explicit consent wording. Unfinished answers stay in memory, with no local/session storage or URL payloads. The original typed name is an acknowledgement; there is no identity-verified e-signature service.
 
 The final review requires a separate, unchecked health-information consent box explaining the purpose, Netlify storage, email destination and withdrawal route. Changes to details or answers clear that consent. Submission is single-flight, has a 20-second timeout, retains answers after errors for retry, and clears the form only after Netlify accepts the response. The confirmation acknowledges receipt, not mailbox delivery. Development, local/offline mockups, branch deploys and Deploy Previews refuse to send; use sample details to review them. Tests intercept every submission and never send email.
 
 **Activate health questionnaire emails after merging and deployment:**
 
 1. In Netlify **Forms → Form detection**, ensure detection is enabled, then deploy and confirm **boan-health-questionnaire** appears in Active forms.
-2. Open **Forms → Submission notifications → Add notification → Email notification** (or the equivalent project Notifications section). Choose **boan-health-questionnaire** and recipient **hello@boan.uk**. A notification scoped to `boan-contact` does not include this new form.
-3. Confirm the subscription using the verification email sent to **hello@boan.uk**. Until “Waiting for hello@boan.uk to confirm” disappears, notification delivery is not enabled. Check junk/quarantine or recreate the notification if needed.
+2. Open **Forms → Submission notifications → Add notification → Email notification** (or the equivalent project Notifications section). Choose **boan-health-questionnaire** and recipient **enquiries@boan.uk**. A notification scoped to `boan-contact` does not include this new form.
+3. Confirm the subscription using the verification email sent to **enquiries@boan.uk**. Until “Waiting for enquiries@boan.uk to confirm” disappears, notification delivery is not enabled. Check junk/quarantine or recreate the notification if needed.
 4. On the production website, submit a questionnaire using clearly labelled **sample** details. Check both its verified Netlify submission and the resulting email. A successful website confirmation verifies acceptance by Netlify, not delivery to the mailbox.
 
-This repository cannot create or verify account-level email notifications without authenticated Netlify access. Netlify Forms stores completed answers and notifications include health information: limit Netlify and mailbox access to authorised BOAN staff, and delete records when no longer needed under BOAN’s retention policy. Both form records and mailbox copies need managing. No changes to Microsoft Exchange or email DNS are required if **hello@boan.uk** already receives ordinary mail.
+This repository cannot create or verify account-level email notifications without authenticated Netlify access. Netlify Forms stores completed answers and notifications include health information: limit Netlify and mailbox access to authorised BOAN staff, and delete records when no longer needed under BOAN’s retention policy. Both form records and mailbox copies need managing. No changes to Microsoft Exchange or email DNS are required if **enquiries@boan.uk** already receives ordinary mail.
 
 
-## Completed PDF attachments and one Excel worksheet
+## Completed PDF attachments
 
-The website now supplies a structured record for each future submission. A protected Netlify Function rebuilds the completed document and Excel row from checked answers. This **prepares** the requested reporting integration; it does not install a Microsoft flow or enable email notifications. The existing Netlify receipt and plain-text report are retained. Current notification failures still require checking the form subscription/confirmation and mailbox delivery in the connected accounts.
+The structured record and protected `prepare-health-report` endpoint are retained for PDF preparation only. There is no worksheet export, spreadsheet payload or spreadsheet integration. Each record includes the participant's required mobile number and programme selection. Only applicable medical answers are included, and document values are escaped.
 
-`src/health-questionnaire-record.js` produces a consistent **69-column** row: contact details, one column per applicable question/detail, the guidance, acknowledgements and consent. Skipped branches are **Not asked**, distinct from **No**. Only active, known answers are exported. Excel values are protected against formula interpretation; the completed document escapes HTML, preserves the original wording and Unicode names, and makes no external requests. The exact consent wording is captured with the record.
+The first-send reference remains stable on unchanged retries. Edits after a failed send get a new reference. The endpoint requires a private `HEALTH_REPORTING_SECRET`, validates the required details, answers and current consent, and returns a completed document. It defaults to unavailable until configured.
 
-The response has a stable, random submission reference and first-send timestamp. Unchanged retries keep that reference; edits after a failed send start a new reference so a corrected response is not discarded by duplicate detection. The browser still collects no responses on local/offline/Deploy Preview hosts.
+The fictional PDF sample and [email setup guide](public/downloads/boan-reporting-setup.md) explain the remaining account configuration. Standard Netlify email notifications do not attach a generated PDF. A PDF delivery service still needs connecting; it is not enabled by merging this PR. The optional Microsoft conversion route requires OneDrive/Power Automate access, so it must not be assumed available with Email Essentials. All PDF emails must target **enquiries@boan.uk**.
 
-The connection recipe is in **[the reporting setup guide](public/downloads/boan-reporting-setup.md)**. It uses a Netlify form-specific outgoing webhook to a private Power Automate trigger, an Excel table in OneDrive for Business/SharePoint, OneDrive PDF conversion and Office 365 Outlook to **hello@boan.uk**. The workbook has one worksheet **Responses**, with the table **BOANResponses**. The webhook’s signed URL belongs only in the Netlify account settings, never the browser or source. The flow calls `prepare-health-report` using the private **HEALTH_REPORTING_SECRET** set in the Netlify Functions environment. This endpoint defaults to 503 until configured and rejects unauthorised, incomplete, malformed or outdated-consent records. It reconstructs output itself instead of trusting submitted HTML or spreadsheet cells. No credentials belong in browser code. Excel and email are separate actions; inspect failed runs before retrying to avoid duplicates.
-
-**Account setup is still required:** GoDaddy Email Essentials alone is insufficient for the Excel/OneDrive workflow; check the actual Microsoft licence and any Power Automate Premium requirement. No credentials, workbook connection, recipient verification or live flow are configured by this repository. Standard Netlify emails do not by themselves generate PDF attachments or append Excel rows. Older responses lack the new structured fields and need a separate backfill from their retained Netlify reports.
-
-Public downloads contain only a **blank Excel template**, a **fictional sample completed PDF**, the response schema, column-mapping expressions and setup guides (PDF/HTML/Markdown). Never save real completed questionnaires or workbooks into `public`, `docs` or another public site directory. They belong in BOAN's restricted account storage. No actual respondent data is bundled here.
-
-To regenerate the blank/reporting assets on a development machine with Python `openpyxl` and the project's Playwright browser installed:
-
-```sh
-node scripts/build-health-reporting-assets.mjs
-```
-
-This optional asset-generation script is not part of the Netlify production build. It reads the generated XLSX back to verify its single worksheet, table and headers. The sample PDF is rendered with Chromium; the Microsoft conversion and live email/workbook delivery must be checked after configuring the flow.
+Regenerate sample PDFs and guides with `node scripts/build-health-reporting-assets.mjs`. Public downloads contain only fictional samples and setup documents, never actual submissions.
 
 ## Giving preview
 

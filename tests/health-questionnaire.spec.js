@@ -14,6 +14,8 @@ async function start(page, name = 'Preview Participant', origin = '') {
   await expect(page).toHaveURL(/health-questionnaire.html$/);
   await page.locator('#hq-name').fill(name);
   await page.locator('#hq-email').fill('preview@example.com');
+  await page.locator('#hq-mobile').fill('07700 900123');
+  await page.locator('input[name="interests"][value="Movement"]').check();
   await next(page);
   await expect(page.getByRole('heading', { name: 'Your general health', exact: true })).toBeVisible();
 }
@@ -207,7 +209,7 @@ test('Netlify detects the health form schema and submitted reports exclude aband
   expect(html).toContain('name="boan-health-questionnaire" method="POST" data-netlify="true" netlify-honeypot="bot-field" hidden');
   for (const field of ['form-name', 'bot-field', 'name', 'email', 'questionnaire-results', 'health-consent']) expect(html).toContain(`name="${field}"`);
   const state = createQuestionnaireState();
-  state.details = { name: ' Sample Participant ', email: ' sample@example.com ', interests: ['Movement', 'Creative'], support: 'Sample & support' };
+  state.details = { name: ' Sample Participant ', email: ' sample@example.com ', mobile: '07700 900123', interests: ['Movement', 'Creative'], support: 'Sample & support' };
   state.answers = Object.fromEntries(source.general.map(q => [q.id, 'NO']));
   state.answers.F1 = 'YES'; // Stale answers must not leak into the final report.
   state.answers.F1a = 'YES';
@@ -289,9 +291,11 @@ test('production sends the whole applicable questionnaire once, requires consent
   expect(body.get('questionnaire-results')).toContain('Typed acknowledgement: Sample Participant');
   expect(body.get('questionnaire-results')).not.toContain('MEDICAL FOLLOW-UPS');
   const record = JSON.parse(body.get('response-data'));
-  expect(record.excelRow.Name).toBe('Sample Participant');
-  expect(record.excelRow.G1).toBe('No');
-  expect(record.excelRow.F1).toBe('Not asked');
+  expect(record.details.name).toBe('Sample Participant');
+  expect(record.details.mobile).toBe('07700 900123');
+  expect(body.get('mobile')).toBe('07700 900123');
+  expect(record.answers.G1).toBe('NO');
+  expect(record).not.toHaveProperty('excelRow');
   expect(record.consentWording).toBe(HEALTH_CONSENT_TEXT);
   release();
   await expect(page.getByRole('heading', { name: 'Thank you for taking the first step.', exact: true })).toBeVisible();
@@ -332,7 +336,7 @@ test('failed submissions keep retry references, but editing answers starts a new
   const first = new URLSearchParams(attempts[0]);
   const edited = new URLSearchParams(attempts[2]);
   expect(edited.get('submission-id')).not.toBe(first.get('submission-id'));
-  expect(JSON.parse(edited.get('response-data')).excelRow.Witness).toBe('Updated sample witness');
+  expect(JSON.parse(edited.get('response-data')).declaration.witness).toBe('Updated sample witness');
 });
 
 test('Deploy Previews block sending even when reached through a production-like HTTPS page', async ({ page, request }) => {
@@ -350,4 +354,27 @@ test('Deploy Previews block sending even when reached through a production-like 
   await page.getByRole('button', { name: 'Send questionnaire', exact: true }).click();
   await expect(page.locator('#hq-submission-result')).toContainText('Your answers have not been sent or saved');
   expect(posts).toHaveLength(0);
+});
+
+test('mobile and at least one programme are required, with multiple programmes allowed', async ({ page }) => {
+  await page.goto('/health-questionnaire.html');
+  await page.locator('#hq-name').fill('Sample Participant');
+  await page.locator('#hq-email').fill('sample@example.com');
+  await next(page);
+  await expect(page.locator('#hq-errors')).toContainText('Enter a valid mobile number');
+  await expect(page.locator('#hq-errors')).toContainText('Choose at least one programme');
+  await expect(page.locator('#hq-mobile')).toHaveAttribute('type', 'tel');
+  await expect(page.locator('#hq-mobile')).toHaveAttribute('required', '');
+  await page.locator('#hq-mobile').fill('123');
+  await next(page);
+  await expect(page.locator('#hq-errors')).toContainText('Enter a valid mobile number');
+  await page.locator('#hq-mobile').fill('+44 7700 900123');
+  await page.locator('input[name="interests"][value="Movement"]').check();
+  await page.locator('input[name="interests"][value="Creative"]').check();
+  await next(page);
+  await expect(page.getByRole('heading', { name: 'Your general health', exact: true })).toBeVisible();
+  await back(page);
+  await expect(page.locator('#hq-mobile')).toHaveValue('+44 7700 900123');
+  await expect(page.locator('input[name="interests"][value="Movement"]')).toBeChecked();
+  await expect(page.locator('input[name="interests"][value="Creative"]')).toBeChecked();
 });

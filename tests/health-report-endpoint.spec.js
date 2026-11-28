@@ -9,7 +9,7 @@ const handler = createReportHandler(() => testSecret);
 const event = record => ({ httpMethod: 'POST', headers: { authorization: `Bearer ${testSecret}`, 'content-type': 'application/json' }, body: JSON.stringify(record) });
 function sample() {
   const state = createQuestionnaireState();
-  state.details = { name: 'Sample Participant', email: 'sample@example.com', interests: ['Movement'], support: 'Fictional support note' };
+  state.details = { name: 'Sample Participant', email: 'sample@example.com', mobile: '07700 900123', interests: ['Movement'], support: 'Fictional support note' };
   state.answers = Object.fromEntries(source.general.map(q => [q.id, 'NO']));
   state.declaration = { ...state.declaration, signature: 'Sample Participant', acknowledged: true, healthConsent: true };
   return buildHealthRecord(state, { id: state.submission.id, submittedAt: '2026-11-28T12:00:00.000Z' });
@@ -24,21 +24,20 @@ test('report processing is unavailable without configuration and rejects unautho
   expect(unauthorised.headers['Cache-Control']).toBe('no-store');
 });
 
-test('the protected endpoint rebuilds spreadsheet cells and escaped HTML from checked answers', async () => {
+test('the protected endpoint rebuilds escaped PDF content from checked answers', async () => {
   const input = sample();
   input.details.name = '=HYPERLINK("https://example.invalid","sample")';
   input.details.support = '<script>alert(1)</script><img src="https://example.invalid/example">';
-  input.excelRow.Name = '=ATTACKER_FORMULA()';
-  input.excelRow.G1 = 'Yes';
+  input.excelRow = { Name: '=ATTACKER_FORMULA()', G1: 'Yes' };
   input.completedHtml = '<script>attacker markup</script>';
   input.answers.unknown = 'Never export this';
   input.answers.F1a = 'YES';
   const result = await handler(event(input));
   expect(result.statusCode).toBe(200);
   const output = JSON.parse(result.body);
-  expect(output.record.excelRow.Name.slice(0, 2)).toBe("'=");
-  expect(output.record.excelRow.G1).toBe('No');
-  expect(output.record.excelRow.F1a).toBe('Not asked');
+  expect(output.record).not.toHaveProperty('excelRow');
+  expect(output.record.details.mobile).toBe('07700 900123');
+  expect(output.record.answers.G1).toBe('NO');
   expect(output.record.answers.unknown).toBeUndefined();
   expect(output.completedHtml).toContain('&lt;script&gt;alert(1)&lt;/script&gt;');
   expect(output.completedHtml).not.toContain('<script>');

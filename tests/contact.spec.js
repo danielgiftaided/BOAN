@@ -17,7 +17,7 @@ test('static contact markup is detectable by Netlify and works without JavaScrip
   await page.goto('/contact-us.html');
   await expect(page.locator('#contact-form')).toHaveAttribute('method', 'POST');
   await expect(page.locator('#contact-form')).toHaveAttribute('name', 'boan-contact');
-  await expect(page.getByRole('link', { name: 'hello@boan.uk', exact: true })).toHaveAttribute('href', 'mailto:hello@boan.uk');
+  await expect(page.getByRole('link', { name: 'enquiries@boan.uk', exact: true })).toHaveAttribute('href', 'mailto:enquiries@boan.uk');
   await expect(page.locator('[name="bot-field"]')).toBeHidden();
   await fillEnquiry(page);
   const submitted = page.waitForRequest(request => request.method() === 'POST');
@@ -80,7 +80,7 @@ test('failed contact submissions preserve the message and allow a retry', async 
   const submit = page.getByRole('button', { name: 'Send message', exact: true });
   await submit.click();
   await expect(page.locator('#contact-result')).toContainText('We couldn’t confirm your message was received');
-  await expect(page.locator('#contact-result')).toContainText('hello@boan.uk');
+  await expect(page.locator('#contact-result')).toContainText('enquiries@boan.uk');
   await expect(page.getByLabel('Your message', { exact: true })).toHaveValue('I would like to ask about Pilates & Zumba.');
   await expect(submit).toBeEnabled();
   await submit.click();

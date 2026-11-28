@@ -14,7 +14,7 @@ export function buildHealthSubmission(state, honeypot = '') {
   const lines = [
     'BOAN — Registration and health questionnaire', source.title,
     'PAR-Q+ © 2025 PAR-Q+ Collaboration; source date 01-11-2024.', '',
-    `Name: ${state.details.name.trim()}`, `Email: ${state.details.email.trim()}`,
+    `Name: ${state.details.name.trim()}`, `Email: ${state.details.email.trim()}`, `Mobile: ${state.details.mobile.trim()}`,
     `Programme interests: ${display(state.details.interests)}`,
     `What would help participation: ${display(state.details.support)}`, '',
     'GENERAL HEALTH',
@@ -51,6 +51,7 @@ export function buildHealthSubmission(state, honeypot = '') {
     'bot-field': honeypot,
     name: state.details.name.trim(),
     email: state.details.email.trim(),
+    mobile: state.details.mobile.trim(),
     'questionnaire-results': lines.join('\n'),
     'health-consent': state.declaration.healthConsent ? HEALTH_CONSENT_TEXT : '',
     'submission-id': record.submissionId,

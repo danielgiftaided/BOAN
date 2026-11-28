@@ -1,17 +1,15 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
-import { execFileSync } from 'node:child_process';
 import { resolve } from 'node:path';
 import { existsSync } from 'node:fs';
 import { chromium } from '@playwright/test';
 import { healthQuestionnaire as source } from '../src/content/health-questionnaire.js';
 import { createQuestionnaireState } from '../src/health-questionnaire-state.js';
-import { healthResponseColumns, buildHealthRecord, completedHealthHtml } from '../src/health-questionnaire-record.js';
+import { buildHealthRecord, completedHealthHtml } from '../src/health-questionnaire-record.js';
 
 const out = resolve('public/downloads');
 await mkdir(out, { recursive: true });
-execFileSync('python3', ['scripts/build-health-response-workbook.py', resolve(out, 'boan-health-responses-template.xlsx')], { input: JSON.stringify(healthResponseColumns), stdio: ['pipe', 'inherit', 'inherit'] });
 const state = createQuestionnaireState();
-state.details = { name: 'SAMPLE — Fictional Participant', email: 'sample@example.com', interests: ['Movement', 'Creative'], support: 'Fictional example: a welcoming introduction before my first session.' };
+state.details = { name: 'SAMPLE — Fictional Participant', email: 'sample@example.com', mobile: '07700 900123', interests: ['Movement', 'Creative'], support: 'Fictional example: a welcoming introduction before my first session.' };
 state.answers = Object.fromEntries(source.general.map(q => [q.id, 'NO']));
 state.answers.G1 = 'YES';
 state.answers['G1-details'] = ['High blood pressure'];
@@ -53,13 +51,8 @@ try {
     margin: { top: '20mm', bottom: '20mm', left: '18mm', right: '18mm' } });
 } finally { await browser.close(); }
 const schema = {
-  type: 'object', required: ['schemaVersion', 'submissionId', 'submittedAt', 'excelRow'],
-  properties: {
-    schemaVersion: { type: 'integer', enum: [1] }, submissionId: { type: 'string' }, submittedAt: { type: 'string' },
-    excelRow: { type: 'object', required: healthResponseColumns.map(c => c.key), additionalProperties: false,
-      properties: Object.fromEntries(healthResponseColumns.map(c => [c.key, { type: 'string' }])) },
-  },
+  type: 'object', required: ['schemaVersion', 'submissionId', 'submittedAt', 'details', 'answers', 'declaration', 'consentWording'],
+  properties: { schemaVersion: { type: 'integer', enum: [1] }, submissionId: { type: 'string' }, submittedAt: { type: 'string' }, details: { type: 'object' }, answers: { type: 'object' }, declaration: { type: 'object' }, consentWording: { type: 'string' } },
 };
 await writeFile(resolve(out, 'boan-health-response-schema.json'), JSON.stringify(schema, null, 2) + '\n');
-await writeFile(resolve(out, 'boan-excel-column-mapping.json'), JSON.stringify(Object.fromEntries(healthResponseColumns.map(c => [c.key, `body('Parse_response')?['excelRow']?['${c.key}']`])), null, 2) + '\n');
-console.log('Wrote sample completed PDF/HTML, response schema and Excel column mapping. No live answers are included.');
+console.log('Wrote fictional sample PDF, response schema and PDF delivery guide.');
