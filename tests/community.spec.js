@@ -23,7 +23,7 @@ test('supplied homepage and programme artwork loads completely without cropping 
     await page.setViewportSize({ width, height: 1000 });
     await page.goto('/');
     await expect(page.locator('.empowerment-hero img')).toHaveAttribute('alt', 'Together, we rise.');
-    await expect(page.locator('.belonging-art img')).toHaveAttribute('alt', 'You belong here.');
+    await expect(page.locator('.belonging-art img')).toHaveAttribute('alt', 'Four women sitting together inside a pink starburst.');
     await expect(page.locator('.art-note, .art-arch, .rising-shapes')).toHaveCount(0);
     const images = page.locator('.empowerment-hero img, .programme-card img, .belonging-art img');
     await expect(images).toHaveCount(6);
