@@ -39,6 +39,8 @@ The homepage programme artwork is the link to the corresponding `our-programs.ht
 
 The six BOAN PNGs are stored in `public/images/`. The four programme images retain their supplied artwork. Together, we rise and You belong here use transparent PNG backgrounds so the homepage section colours show through around the artwork; foreground lettering and white artwork details remain intact. The four programme images appear on both the homepage and their matching programme sections. Square layouts and `object-fit: contain` preserve the complete artwork and its wording. Intrinsic dimensions reserve space; the hero image has high fetch priority, and lower-page images load lazily. All six images are embedded in the standalone exports.
 
+The Join our community programme section uses the footer’s `--ink` navy background. Its introduction sits beneath the heading, with a separate transparent `community-you-belong-here.png` artwork to the right on desktop and stacked on mobile. The programme cards retain their pink and green surfaces. The new artwork is included in the standalone previews.
+
 ## Page header photos
 
 The About Us, Get Involved, Our Programmes and Join our community introductions use the four requested photos from BOAN’s uploaded ZIP. Their original JPEGs are stored in `public/images/page-headers/` under their supplied filenames. CSS opacity and blush gradients create the fade without modifying the source photos; mobile crops and a lighter mobile fade keep the wording readable. These decorative images are hidden from assistive technology and included in the offline exports.
