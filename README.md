@@ -31,7 +31,7 @@ Edit BOAN’s approved wording in `src/content/approved-copy.mjs`, shared layout
 
 ## Community page and programme image links
 
-“Join our community” appears in the shared header and footer navigation. The page contains BOAN’s supplied copy, a first **Register Your Interest** link to the health questionnaire and a second disabled **Register Your Interest** button, six expandable FAQs, and **Talk to Us** linking to `contact-us.html`. The questionnaire submits through Netlify Forms on the production website; email delivery requires the notification setting described below. The Privacy Policy is available through the shared footer.
+“Join our community” appears in the shared header and footer navigation. The page contains BOAN’s supplied copy, a first **Register Your Interest** link to the health questionnaire and a second **I’m Ready** link to **https://www.snbhive.com/**, six expandable FAQs, and **Talk to Us** linking to `contact-us.html`. The questionnaire submits through Netlify Forms on the production website; email delivery requires the notification setting described below. The Privacy Policy is available through the shared footer.
 
 The policy retains all 15 sections of BOAN’s supplied wording, with semantic headings, lists and email/website links. As requested, square-bracketed editorial notes and placeholders have been removed. The unfinished correspondence-address line is omitted and **Last updated** is **28 November 2026**. The questionnaire disclosure identifies Netlify Forms storage, the Microsoft 365 mailbox and explicit consent. The policy appears in the footer only, with no additional header tab.
 
@@ -79,7 +79,7 @@ Local Vite servers do not run Netlify Forms. Automated tests use intercepted end
 
 ## Registration and health questionnaire submissions
 
-Only the first **Register Your Interest** control on Join our community opens `health-questionnaire.html`; the second remains disabled. This custom BOAN website form uses pink, green and navy styling with Back/Next navigation, validation, progress and an answer review. It is not a Microsoft-hosted form.
+Only the first **Register Your Interest** control on Join our community opens `health-questionnaire.html`; the second control is **I’m Ready**, linking to **https://www.snbhive.com/**. This custom BOAN website form uses pink, green and navy styling with Back/Next navigation, validation, progress and an answer review. It is not a Microsoft-hosted form.
 
 The seven general health answers are completed before routing. All NO skips the medical follow-ups. Any YES opens ten condition screens; each condition's YES reveals its lettered questions, and NO skips them. Changing an answer removes inapplicable child answers; changing the general route removes all medical follow-up answers. The relevant original recommendations and declaration are shown, and a parent/guardian/care-provider typed acknowledgement is conditional.
 

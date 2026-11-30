@@ -65,7 +65,7 @@ test('changing a branch removes hidden medical answers and changes the subsequen
 
 test('only the first community registration control opens the questionnaire without preview or about boxes', async ({ page }) => {
   await page.goto('/join-community.html');
-  await expect(page.locator('.community-first-step').getByRole('button', { name: 'Register Your Interest', exact: true })).toBeDisabled();
+  await expect(page.locator('.community-first-step').getByRole('link', { name: 'I’m Ready', exact: true })).toHaveAttribute('href', 'https://www.snbhive.com/');
   await page.locator('.community-intro').getByRole('link', { name: 'Register Your Interest', exact: true }).click();
   await expect(page.locator('.hq-preview-notice, .hq-source')).toHaveCount(0);
   await expect(page.locator('main')).not.toContainText('Interactive preview');
