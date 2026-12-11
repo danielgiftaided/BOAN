@@ -145,3 +145,7 @@ npm run test:e2e
 Playwright uses `/usr/bin/chromium` when present. Set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` for another browser, or install the matching Playwright Chromium browser in your development environment.
 
 The suite checks nine-page navigation, programme/enquiry pathways, mobile menus, testimonial controls, responsive layouts from 320 to 1440px, local links, offline preview navigation and non-sending forms, original-logo favicon rendering, monthly/single/custom donation choices, impact wording and review, static Netlify form detection markup, native no-JavaScript POSTs, and mocked contact submission success/failure/retry/duplicate prevention. Live Netlify form detection, notification settings and mailbox delivery require the deployment checks above.
+
+## Link sharing previews
+
+Every generated page includes static Open Graph and Twitter card metadata selecting the homepage’s original Together, we rise PNG at `https://www.boan.uk/images/together-we-rise.png`. Image type, dimensions and alt text are explicit; page titles/descriptions and canonical URLs use the public domain. This works without JavaScript so link crawlers can read it. The homepage canonical URL is `https://www.boan.uk/`; other pages retain their own paths. The actual shared card layout and refresh timing are controlled by each platform. Existing WhatsApp conversations may retain an older cached preview after deployment; test a newly pasted link after the production deploy.

@@ -97,10 +97,33 @@ export const pages = [
   {file:'health-questionnaire.html', title:'Register your interest — health questionnaire', description:'Register your interest in BOAN and complete the PAR-Q+ health questionnaire with answer-based follow-up questions.', content:healthQuestionnaire, noindex:true},
 ];
 
+const publicOrigin = 'https://www.boan.uk';
+const shareImage = `${publicOrigin}/images/together-we-rise.png`;
+const metaText = value => String(value).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
+
 export function renderPage(page) {
   const nav = navigation.map(([url,text])=>`<a href="${url}"${page.file===url?' aria-current="page"':''}>${text}</a>`).join('');
+  const canonicalUrl = new URL(page.file === 'index.html' ? '/' : `/${page.file}`, publicOrigin).href;
+  const sharing = `<link rel="canonical" href="${canonicalUrl}"/>
+<meta property="og:type" content="website"/>
+<meta property="og:locale" content="en_GB"/>
+<meta property="og:site_name" content="BOAN — Builders Of A Nation"/>
+<meta property="og:title" content="${metaText(`BOAN — ${page.title}`)}"/>
+<meta property="og:description" content="${metaText(page.description)}"/>
+<meta property="og:url" content="${canonicalUrl}"/>
+<meta property="og:image" content="${shareImage}"/>
+<meta property="og:image:secure_url" content="${shareImage}"/>
+<meta property="og:image:type" content="image/png"/>
+<meta property="og:image:width" content="1254"/>
+<meta property="og:image:height" content="1254"/>
+<meta property="og:image:alt" content="Together, we rise."/>
+<meta name="twitter:card" content="summary_large_image"/>
+<meta name="twitter:title" content="${metaText(`BOAN — ${page.title}`)}"/>
+<meta name="twitter:description" content="${metaText(page.description)}"/>
+<meta name="twitter:image" content="${shareImage}"/>
+<meta name="twitter:image:alt" content="Together, we rise."/>`;
   return `<!doctype html>
-<html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><meta name="theme-color" content="#ff66c4"/><meta name="description" content="${page.description}"/>${page.noindex ? '<meta name="robots" content="noindex,nofollow"/>' : ''}<title>BOAN — ${page.title}</title><link rel="icon" type="image/svg+xml" href="/favicon.svg"/><link rel="stylesheet" href="/src/style.css"/></head><body data-page="${page.file}">
+<html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><meta name="theme-color" content="#ff66c4"/>${sharing}<meta name="description" content="${page.description}"/>${page.noindex ? '<meta name="robots" content="noindex,nofollow"/>' : ''}<title>BOAN — ${page.title}</title><link rel="icon" type="image/svg+xml" href="/favicon.svg"/><link rel="stylesheet" href="/src/style.css"/></head><body data-page="${page.file}">
 <a class="skip-link" href="#main">Skip to content</a><header class="site-header"><a class="brand" href="index.html" aria-label="BOAN home">${brand}</a><nav id="main-nav" aria-label="Main navigation">${nav}</nav><div class="header-actions">${link('support-our-work.html','Support Our Work','button compact support-link').replace('<a ', page.file === 'support-our-work.html' ? '<a aria-current="page" ' : '<a ')}</div><button class="menu-toggle" aria-label="Open menu" aria-controls="main-nav" aria-expanded="false"><span></span><span></span><span></span></button></header>
 <main id="main" tabindex="-1">${page.content}</main><footer><div class="footer-top"><a class="brand" href="index.html" aria-label="Back to BOAN home">${brand}</a><p>Stronger women.<br>Stronger communities.<br><em>A future we build together.</em></p><div class="footer-links">${navigation.map(([url,text])=>`<a href="${url}">${text}</a>`).join('')}<a href="support-our-work.html">Support Our Work ${arrow}</a></div></div><div class="footer-bottom"><span>© <span id="year"></span> Builders Of A Nation</span><a class="privacy-link" href="privacy-policy.html"${page.file === 'privacy-policy.html' ? ' aria-current="page"' : ''}>Privacy Policy</a><span>A women-only community interest company.</span></div></footer><script type="module" src="/src/main.js"></script></body></html>`;
 }
