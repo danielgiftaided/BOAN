@@ -10,6 +10,7 @@ export const navigation = [
   ['index.html', 'Home'],
   ['about-us.html', 'About Us'],
   ['our-programs.html', 'Our Programmes'],
+  ['events.html', 'Events'],
   ['join-community.html', 'Join our community'],
   ['get-involved.html', 'Get Involved'],
   ['contact-us.html', 'Contact Us'],
@@ -70,7 +71,7 @@ const contact = intro('WE’D LOVE TO HEAR FROM YOU.','Let’s start<br><em>a co
 <p id="contact-guidance" class="contact-guidance">Send us a message. We’d love to hear from you.</p>
 <label>Your name<input name="name" autocomplete="name" required maxlength="100"/></label>
 <label>Email address<input type="email" name="email" autocomplete="email" required maxlength="254"/></label>
-<label>What would you like to talk about?<select name="topic" id="contact-topic"><option value="general">General enquiry</option><option value="movement">Movement with SNB Hive</option><option value="creative">Creative activities</option><option value="workshops">Workshops &amp; circles</option><option value="retreats">Retreats</option><option value="volunteering">Volunteering</option><option value="partnerships">Partnerships</option><option value="ambassador">Ambassador opportunities</option><option value="support">Supporting BOAN</option></select></label>
+<label>What would you like to talk about?<select name="topic" id="contact-topic"><option value="general">General enquiry</option><option value="events">Events</option><option value="movement">Movement with SNB Hive</option><option value="creative">Creative activities</option><option value="workshops">Workshops &amp; circles</option><option value="retreats">Retreats</option><option value="volunteering">Volunteering</option><option value="partnerships">Partnerships</option><option value="ambassador">Ambassador opportunities</option><option value="support">Supporting BOAN</option></select></label>
 <label>Your message<textarea name="message" rows="6" required maxlength="5000"></textarea></label>
 <button class="button lime" type="submit">Send message ${arrow}</button><p id="contact-result" role="status" aria-live="polite" aria-atomic="true"></p>
 </form></section>`;
@@ -85,10 +86,13 @@ const community = readFileSync(new URL('./pages/join-community.html', import.met
 const privacyPolicy = readFileSync(new URL('./pages/privacy-policy.html', import.meta.url), 'utf8');
 const healthQuestionnaire = readFileSync(new URL('./pages/health-questionnaire.html', import.meta.url), 'utf8');
 
+const events = readFileSync(new URL('./pages/events.html', import.meta.url), 'utf8');
+
 export const pages = [
   {file:'index.html', title:'Feel supported. Grow stronger. Thrive together.', description:'A women-only community for movement, wellbeing and meaningful connection. Explore BOAN, get involved or support another woman’s access to fitness.', content:home},
   {file:'about-us.html', title:'About Us', description:'Meet Builders Of A Nation, a female-only CIC working to widen access to wellbeing, movement and community.', content:about},
   {file:'our-programs.html', title:'Our Programmes', description:'Explore movement, workshops, creative activities and retreats with BOAN.', content:programs},
+  {file:'events.html', title:'Events', description:'Discover BOAN events for women in Hackney. Find community gatherings, movement, wellbeing, learning and creative experiences.', content:events},
   {file:'join-community.html', title:'Join our community', description:'Find your way into the BOAN community. Explore wellbeing opportunities, financial support and how to take your first step in Hackney.', content:community},
   {file:'get-involved.html', title:'Get Involved', description:'Volunteer, partner with BOAN or become an ambassador to help women and communities thrive.', content:involved},
   {file:'contact-us.html', title:'Contact Us', description:'Start a conversation with BOAN about programmes, participation, volunteering, partnerships or supporting our work.', content:contact},

@@ -13,11 +13,12 @@ npm run dev -- --port 3000
 
 ## Pages and editing
 
-The public website has nine dedicated HTML pages:
+The public website has ten dedicated HTML pages:
 
 - `index.html` — empowerment hero, testimonials, mission, programmes, community invitation, support feature and FAQ.
 - `about-us.html` — organisation story, vision and mission.
 - `our-programs.html` — Movement, Workshops, Creative and Retreats.
+- `events.html` — women’s community events page, with an upcoming-dates notice and links to community participation and event enquiries.
 - `join-community.html` — the supplied community introduction, programme options, access/funding information, three joining steps, FAQs and Contact Us link.
 - `get-involved.html` — volunteering, partnerships, ambassador opportunities and support.
 - `contact-us.html` — enquiry form, giving link and a direct link to `enquiries@boan.uk`.
@@ -25,7 +26,7 @@ The public website has nine dedicated HTML pages:
 - `privacy-policy.html` — the supplied privacy policy, reached through the bottom footer link on every page.
 - `health-questionnaire.html` — branded registration and PAR-Q+ branching questionnaire linked from the first Register Your Interest button.
 
-Edit BOAN’s approved wording in `src/content/approved-copy.mjs`, shared layout and page content in `src/site-content.mjs`, the homepage hero in `src/pages/home-hero.html`, community copy in `src/pages/join-community.html`, privacy policy in `src/pages/privacy-policy.html`, styling in `src/style.css`, and interactions in `src/main.js` and `src/contact-form.js`. `npm run pages` generates the nine root HTML files, including before development and production builds. Keep these generated HTML files committed.
+Edit BOAN’s approved wording in `src/content/approved-copy.mjs`, shared layout and page content in `src/site-content.mjs`, the homepage hero in `src/pages/home-hero.html`, community copy in `src/pages/join-community.html`, privacy policy in `src/pages/privacy-policy.html`, styling in `src/style.css`, and interactions in `src/main.js` and `src/contact-form.js`. `npm run pages` generates the ten root HTML files, including before development and production builds. Keep these generated HTML files committed.
 
 `public/favicon.svg` embeds the original logo silhouette and renders it in the same green and pink as the header, with a light background so it stays legible on dark browser tabs. The icon is linked on every page and included inline in the offline previews.
 
@@ -127,7 +128,7 @@ npm run preview:standalone
 
 Production output is in `dist/`. Relative asset URLs also support deployments at a subpath.
 
-The standalone command produces nine individually navigable files in `docs/preview/` and a single-file mockup in `docs/boan-interactive-preview.html`. Fonts, logos, favicon and JavaScript are embedded. Both formats use `noindex,nofollow`, retain the giving preview, and display an honest non-sending contact-form notice when submitted. The single-file iframe preserves navigation, query parameters, programme anchors and browser Back. `BOAN_PREVIEW_SEARCH`, `BOAN_PREVIEW_HASH` and `BOAN_OFFLINE_PREVIEW` supply the simulated location and prevent live submissions.
+The standalone command produces ten individually navigable files in `docs/preview/` and a single-file mockup in `docs/boan-interactive-preview.html`. Fonts, logos, favicon and JavaScript are embedded. Both formats use `noindex,nofollow`, retain the giving preview, and display an honest non-sending contact-form notice when submitted. The single-file iframe preserves navigation, query parameters, programme anchors and browser Back. `BOAN_PREVIEW_SEARCH`, `BOAN_PREVIEW_HASH` and `BOAN_OFFLINE_PREVIEW` supply the simulated location and prevent live submissions.
 
 The separate `gh-pages` branch contains a design-preview package with `BOAN-interactive-mockup.html`. Source PRs do not automatically update that branch. Production Netlify deployments should use `dist`, not the offline mockup.
 
@@ -144,8 +145,12 @@ npm run test:e2e
 
 Playwright uses `/usr/bin/chromium` when present. Set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` for another browser, or install the matching Playwright Chromium browser in your development environment.
 
-The suite checks nine-page navigation, programme/enquiry pathways, mobile menus, testimonial controls, responsive layouts from 320 to 1440px, local links, offline preview navigation and non-sending forms, original-logo favicon rendering, monthly/single/custom donation choices, impact wording and review, static Netlify form detection markup, native no-JavaScript POSTs, and mocked contact submission success/failure/retry/duplicate prevention. Live Netlify form detection, notification settings and mailbox delivery require the deployment checks above.
+The suite checks ten-page navigation, programme/enquiry pathways, mobile menus, testimonial controls, responsive layouts from 320 to 1440px, local links, offline preview navigation and non-sending forms, original-logo favicon rendering, monthly/single/custom donation choices, impact wording and review, static Netlify form detection markup, native no-JavaScript POSTs, and mocked contact submission success/failure/retry/duplicate prevention. Live Netlify form detection, notification settings and mailbox delivery require the deployment checks above.
 
 ## Link sharing previews
 
 Every generated page includes static Open Graph and Twitter card metadata selecting the homepage’s original Together, we rise PNG at `https://www.boan.uk/images/together-we-rise.png`. Image type, dimensions and alt text are explicit; page titles/descriptions and canonical URLs use the public domain. This works without JavaScript so link crawlers can read it. The homepage canonical URL is `https://www.boan.uk/`; other pages retain their own paths. The actual shared card layout and refresh timing are controlled by each platform. Existing WhatsApp conversations may retain an older cached preview after deployment; test a newly pasted link after the production deploy.
+
+## Events page
+
+`Events` appears in the shared header (including the homepage/mobile menu) and footer, with a dedicated `events.html` route and current-page state. Edit the page in `src/pages/events.html`. It uses BOAN’s pink, green and navy palette with decorative graphics, ready for event imagery and confirmed details to be supplied later. The page currently explains that dates, venues and booking details are coming soon. Event enquiry links preselect the Events topic on Contact Us. It is included in production, sharing metadata and offline exports.

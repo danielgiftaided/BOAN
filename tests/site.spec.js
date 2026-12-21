@@ -2,12 +2,12 @@ import { test, expect } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { testimonials } from '../src/content/testimonials.js';
-const links = [['Home', 'index.html'], ['About Us', 'about-us.html'], ['Our Programmes', 'our-programs.html'], ['Join our community', 'join-community.html'], ['Get Involved', 'get-involved.html'], ['Contact Us', 'contact-us.html']];
+const links = [['Home', 'index.html'], ['About Us', 'about-us.html'], ['Our Programmes', 'our-programs.html'], ['Events', 'events.html'], ['Join our community', 'join-community.html'], ['Get Involved', 'get-involved.html'], ['Contact Us', 'contact-us.html']];
 const files = [...links.map(([, file]) => file), 'support-our-work.html', 'privacy-policy.html', 'health-questionnaire.html'];
 
 test('header links open distinct, reloadable pages with current-page state', async ({ page }) => {
   await page.goto('/');
-  await expect(page.locator('.site-header nav a')).toHaveCount(6);
+  await expect(page.locator('.site-header nav a')).toHaveCount(7);
   for (const [label, file] of links) {
     await page.locator('.site-header nav').getByRole('link', { name: label, exact: true }).click();
     await expect(page).toHaveURL(new RegExp(`${file}$`));
@@ -138,7 +138,7 @@ test('all pages fit narrow and wide screens, have no page errors and no broken l
 });
 
 test('downloadable mockup navigates all pages and donations offline without sending contact messages', async ({ page, context }) => {
-  test.setTimeout(60000); // Nine embedded pages include the supplied full-resolution artwork.
+  test.setTimeout(60000); // Ten embedded pages include the supplied full-resolution artwork.
   const html = await readFile(resolve('docs/boan-interactive-preview.html'), 'utf8');
   const assetRequests = [];
   page.on('request', request => { if (request.resourceType() !== 'document' && /^https?:/.test(request.url())) assetRequests.push(request.url()); });
